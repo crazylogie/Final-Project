@@ -1,0 +1,157 @@
+---
+title: "Final Project, Results and Analysis Section"
+author: "Logan Duncan"
+format: pdf
+editor: visual
+---
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+library(tidyverse)
+library(ggplot2)
+
+A <- read.csv("All laterals2!.csv")
+
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+hist(
+  A$flowerbefore.,
+  main = "Distribution of Flower Load",
+  xlab = "Flower Load",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black",
+  xaxt = "n",
+  breaks = seq(0, 200, by = 10)
+)
+
+axis(
+  side = 1,
+  at = seq(0, 250, by = 10)
+)
+
+
+
+```
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+
+
+ggplot(data = A, aes(x = averagediammm, y=avginternodelengthmm))+
+  geom_point()+
+  geom_smooth(method = "lm")+
+  labs(
+    title = "AVG Lateral Diameter (mm) vs. AVG Internode Length (mm)",  
+    x = "Average Lateral Diameter (mm)",
+    y = "Average Internode Length (mm)"
+  ) +
+  theme_minimal()+
+  scale_x_continuous(
+  limits = c(6, 14),
+  breaks = seq(0, 16, by = 2)
+)
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+# Fit a linear model
+model2 <- lm(avginternodelengthmm ~ averagediammm, data = A)
+
+# Run ANOVA on the model
+anova_result2 <- anova(model2)
+
+# Print the ANOVA table
+print(anova_result2)
+
+# Optional: summary of the model for coefficients, R², etc.
+summary(model2)
+
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+
+#Avg internode length vs. Term Growth 
+
+A <- A |>
+  mutate(Terminating_Growth_Percent =
+    (TerminatingGrowth5.26/
+    (TerminatingGrowth5.26 + non.termgrowth)) * 100)
+
+
+
+graph1 <- ggplot(data = A,
+                 aes(x = avginternodelengthmm,
+                     y = Terminating_Growth_Percent)) +
+  geom_point() +
+  geom_smooth(method = "lm")+
+  labs(
+    title = "Avg Internode Length vs. Term Growth Percentage",  
+    x = "Avg Internode Length (mm)",
+    y = "Terminating Growth Percent"
+  ) +
+  theme_minimal()
+
+graph1
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+# Fit a linear model
+model <- lm(Terminating_Growth_Percent ~ avginternodelengthmm, data = A)
+
+# Run ANOVA on the model
+anova_result <- anova(model)
+
+# Print the ANOVA table
+print(anova_result)
+
+# Optional: summary of the model for coefficients, R², etc.
+summary(model)
+
+summary(glm(
+  cbind(TerminatingGrowth5.26,
+        non.termgrowth) ~ avginternodelengthmm,
+  family = binomial,
+  data = A
+))
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+
+#average diam vs. term growth 
+graph3 <- ggplot(data = A,
+                 aes(x = averagediammm,
+                     y = Terminating_Growth_Percent)) +
+  geom_point() +
+  geom_smooth(method = "lm")+
+  labs(
+    title = "Avg Lateral Diameter vs. Term Growth Percentage",  
+    x = "Avg Lateral Diamter (mm)",
+    y = "Terminating Growth Percent"
+  ) +
+  theme_minimal()
+
+graph3
+```
+
+
+```{r, echo=FALSE,message=FALSE, warning=FALSE}
+# Fit a linear model
+model4 <- lm(Terminating_Growth_Percent ~ averagediammm, data = A)
+
+# Run ANOVA on the model
+anova_result4 <- anova(model4)
+
+# Print the ANOVA table
+print(anova_result4)
+
+# Optional: summary of the model for coefficients, R², etc.
+summary(model4)
+```
+
+
+
+
