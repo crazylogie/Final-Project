@@ -1,9 +1,28 @@
 ---
-title: "Final Project, Results and Analysis Section"
+title: "Final Project, BIOL 806"
 author: "Logan Duncan"
 format: pdf
 editor: visual
 ---
+
+
+
+Introduction:
+
+Beneficial management strategies are integral to profitable commercialized fruit production systems. Extensive research on most fruit crops guides grower decisions, enabling them to produce high-quality fruit in abundance. Because kiwiberry (Actinidia arguta) is relatively new to commercial agriculture, best-practice guidelines have yet to be developed. Current pruning and management strategies suggest that lateral and flower distribution is uniform, but this is certainly not this case. This being said, two research trials were conducted to increase the knowledge base for Kiwiberry production and management.
+
+ The initial trial focused on the diameter of selected laterals during winter pruning and the type of growth produced later in the season. The primary objective of this trial is to guide grower decisions during winter pruning by selecting laterals that will best benefit them during the growing season. By selecting laterals with the appropriate diameter for their goal, growers may increase fruit production (energy sink) or vegetative material (energy source). 
+ 
+Many fruit cropping systems use flower reduction to increase fruit size and quality while reducing the overall energy demands on the fruiting vine or tree. Following the lateral selection trial, we conducted a secondary trial in late spring on the same vines to determine the effectiveness of flower reduction in kiwiberry. After initial pollination, we hand-thinned each flowering lateral to limit the number of flowers per lateral. After the fall harvest, we assessed fruit weight, quality, and marketability for each lateral.
+
+Methods: 
+
+Using six mature vines of the commonly grown “Geneva 3” variety, we conducted two field trials to expand the knowledge base on kiwiberry growth and management. Both trials used the same vines. The initial trial focused on selecting laterals with random diameters to see whether this affected the type of growth produced later in the season. These laterals were selected in the winter season, and unnecessary laterals were removed during winter pruning. These laterals were labeled A-Z, depending on the number of laterals per vine. The average lateral diameter, average internode length, and number of nodes were recorded during the winter season.
+
+During the spring, the number of nodes that broke into buds was recorded. Later in the season, the type of growth, either terminating (fruiting) or non-terminating (vegetative), was recorded. This data was then analyzed in RStudio in a ratio format, with a term/non-term ratio, to be able to adequately plot the emergent growth against the average lateral diameter and average internode length. 
+Following the lateral selection study, a secondary study was conducted which focused on flower reduction. During the flowering season, each lateral was selected for a specific group. This allowed us to arrange each lateral into a group of 30 (low load), 60 (medium load), or 90 (high load) fruits per lateral. During harvest, the quality (marketability), number of fruits, and yield from each lateral were recorded and analyzed using RStudio. 
+
+
 
 ```{r, echo=FALSE,message=FALSE, warning=FALSE}
 library(tidyverse)
@@ -13,9 +32,9 @@ A <- read.csv("All laterals2!.csv")
 
 ```
 
+```{r, include=FALSE, echo=FALSE, message=FALSE, warning=FALSE}
 
-```{r, echo=FALSE,message=FALSE, warning=FALSE}
-hist(
+histogram1 <- hist(
   A$flowerbefore.,
   main = "Distribution of Flower Load",
   xlab = "Flower Load",
@@ -35,44 +54,84 @@ axis(
 
 ```
 
-```{r, echo=FALSE,message=FALSE, warning=FALSE}
+
+```{r, include=FALSE, echo=FALSE, message=FALSE, warning=FALSE}
+histogram2 <- hist(
+  A$averagediammm,
+  main = "Distribution of Average Diameter",
+  xlab = "Average Diameter",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black",
+  xaxt = "n",
+  breaks = seq(5, 14, by = 0.5)
+)
+
+axis(
+  side = 1,
+  at = seq(5, 14, by = 0.5)
+)
 
 
-ggplot(data = A, aes(x = averagediammm, y=avginternodelengthmm))+
-  geom_point()+
-  geom_smooth(method = "lm")+
-  labs(
-    title = "AVG Lateral Diameter (mm) vs. AVG Internode Length (mm)",  
-    x = "Average Lateral Diameter (mm)",
-    y = "Average Internode Length (mm)"
-  ) +
-  theme_minimal()+
-  scale_x_continuous(
-  limits = c(6, 14),
-  breaks = seq(0, 16, by = 2)
+
+```
+
+Results and Analysis:
+
+Following the growing season, individual vine data was analyzed via RStudio. First, a distribution of flower load was plotted on a histogram to see the uniformity and begin the story of best practice. 
+
+
+```{r, message = FALSE, echo = FALSE}
+
+plot(
+  histogram1,
+  main = "Distribution of Flower Load",
+  xlab = "Flower Load",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black",
+  xaxt = "n",
+)
+
+axis(
+  side = 1,
+  at = seq(0, 250, by = 10)
 )
 ```
+Figure 1: Distribution of flower load per lateral. 
 
 
-```{r, echo=FALSE,message=FALSE, warning=FALSE}
-# Fit a linear model
-model2 <- lm(avginternodelengthmm ~ averagediammm, data = A)
 
-# Run ANOVA on the model
-anova_result2 <- anova(model2)
+Primo, this histogram shows that the distribution of flower load per lateral is not uniform. This means that every lateral could benefit from some variation of reduction which is not based on a uniform model. 
 
-# Print the ANOVA table
-print(anova_result2)
 
-# Optional: summary of the model for coefficients, R², etc.
-summary(model2)
+```{r, message = FALSE, echo = FALSE}
+plot(
+  histogram2,
+  main = "Distribution of Average Diameter",
+  xlab = "Average Diameter",
+  ylab = "Frequency",
+  col = "lightblue",
+  border = "black",
+  xaxt = "n"
+)
 
+axis(
+  side = 1,
+  at = seq(5, 14, by = 0.5)
+)
 ```
+Figure 2: Distribution of average diameter per laterals. 
+
+Secundo, this histogram shows that the distribution of average diameter per lateral is not uniform, but it is close. This begs the question: is flower load related to average diameter, or is there something else at play that dictates flower load per lateral? 
 
 
-```{r, echo=FALSE,message=FALSE, warning=FALSE}
 
-#Avg internode length vs. Term Growth 
+
+
+```{r, include=FALSE, echo=FALSE,message=FALSE, warning=FALSE}
+
+#Avg diam length vs. Term Growth 
 
 A <- A |>
   mutate(Terminating_Growth_Percent =
@@ -82,13 +141,13 @@ A <- A |>
 
 
 graph1 <- ggplot(data = A,
-                 aes(x = avginternodelengthmm,
+                 aes(x = averagediammm,
                      y = Terminating_Growth_Percent)) +
   geom_point() +
   geom_smooth(method = "lm")+
   labs(
-    title = "Avg Internode Length vs. Term Growth Percentage",  
-    x = "Avg Internode Length (mm)",
+    title = "Avg Diameter (mm) vs. Term Growth Percentage",  
+    x = "Avg Diameter (mm)",
     y = "Terminating Growth Percent"
   ) +
   theme_minimal()
@@ -97,9 +156,56 @@ graph1
 ```
 
 
+
+
+
 ```{r, echo=FALSE,message=FALSE, warning=FALSE}
+
+#flowercount vs. Term Growth 
+
+A <- A |>
+  mutate(Terminating_Growth_Percent =
+    (TerminatingGrowth5.26/
+    (TerminatingGrowth5.26 + non.termgrowth)) * 100)
+
+
+
+graph2 <- ggplot(data = A,
+                 aes(y = flowerbefore.,
+                     x = Terminating_Growth_Percent)) +
+  geom_point() +
+  geom_smooth(method = "lm")+
+  labs(
+    title = "Term Growth Percentage vs. Flower Load",  
+    y = "Flower Count",
+    x = "Terminating Growth Percent"
+  ) +
+  theme_minimal()
+
+graph2
+```
+Figure 3: Terminating Growth Percentage vs. Flower Load. 
+
+
+Looking deeper, an analysis was conducted on the average diameter of laterals vs. the terminating growth percentage of a given lateral. In the current, available literature, terminating growth dictates a high percentage of the flower and subsequent fruit load of a vine. In short, a higher percentage of terminating growth (growth that caps off, and then produces high abundance of flowers) vs. non-terminating growth (more vegetative, continues to grow) will result in a higher number of fruit down the line.
+
+If average diameter is correlated with the terminating growth percentage, then suggestions can be made to growers that are looking for a higher number of flowers for a higher yield, or more vegetative growth for vine health and establishment. 
+
+```{r, echo=FALSE, message = FALSE, warning = FALSE}
+graph1
+```
+Figure 4: Average Diameter plotted against the terminating growth percentage of each lateral. 
+
+
+
+This graph plots Average Diameter vs. the Percentage of Terminating growth on a given lateral. As shown in the figure, a lateral with a smaller diameter results in a high terminating growth percentage, which subsequently means more flowers. 
+
+A simple linear regression analysis revealed a significant negative relationship between average stem diameter and the percentage of terminating growth (F(1, 121) = 37.82, p < 0.001). Average stem diameter accounted for approximately 23.8% of the observed variation in terminating growth percentage (R² = 0.238). The regression coefficient indicated that each 1 mm increase in average stem diameter was associated with an 8.48 percentage-point decrease in terminating growth (β = -8.478, SE = 1.379, p < 0.001). These findings suggest that larger stem diameters are associated with reduced growth termination, although substantial variability remains unexplained by stem diameter alone.
+
+
+```{r, include=FALSE, echo=FALSE,message=FALSE, warning=FALSE}
 # Fit a linear model
-model <- lm(Terminating_Growth_Percent ~ avginternodelengthmm, data = A)
+model <- lm(Terminating_Growth_Percent ~ averagediammm, data = A)
 
 # Run ANOVA on the model
 anova_result <- anova(model)
@@ -112,7 +218,7 @@ summary(model)
 
 summary(glm(
   cbind(TerminatingGrowth5.26,
-        non.termgrowth) ~ avginternodelengthmm,
+        non.termgrowth) ~ averagediammm,
   family = binomial,
   data = A
 ))
@@ -122,23 +228,23 @@ summary(glm(
 ```{r, echo=FALSE,message=FALSE, warning=FALSE}
 
 #average diam vs. term growth 
-graph3 <- ggplot(data = A,
-                 aes(x = averagediammm,
-                     y = Terminating_Growth_Percent)) +
-  geom_point() +
-  geom_smooth(method = "lm")+
-  labs(
-    title = "Avg Lateral Diameter vs. Term Growth Percentage",  
-    x = "Avg Lateral Diamter (mm)",
-    y = "Terminating Growth Percent"
-  ) +
-  theme_minimal()
+#graph3 <- ggplot(data = A,
+                 #aes(x = averagediammm,
+                   #  y = Terminating_Growth_Percent)) +
+ # geom_point() +
+  #geom_smooth(method = "lm")+
+  #labs(
+   # title = "Avg Lateral Diameter vs. Term Growth Percentage",  
+    #x = "Avg Lateral Diamter (mm)",
+    #y = "Terminating Growth Percent"
+  #) +
+#  theme_minimal()
 
-graph3
+#graph3
 ```
 
 
-```{r, echo=FALSE,message=FALSE, warning=FALSE}
+```{r, include = FALSE}
 # Fit a linear model
 model4 <- lm(Terminating_Growth_Percent ~ averagediammm, data = A)
 
@@ -151,6 +257,358 @@ print(anova_result4)
 # Optional: summary of the model for coefficients, R², etc.
 summary(model4)
 ```
+
+
+To look at the subsequent effects of lateral selection and flower reduction on fruit load, a stacked bar graph was created which includes the three fruit load groups and the quality of the fruit at harvest, at 4 weeks in cold storage, and 6 weeks in cold storage. By looking at the respective data, we can see that 
+
+
+
+```{r, message = FALSE, echo = FALSE}
+# ============================================================
+# MARKETABLE AND UNMARKETABLE FRUIT WEIGHT ANALYSIS
+# Hardy Kiwi Fruit Load Experiment
+# ============================================================
+
+# STEP 1: Load packages
+
+library(tidyverse)
+library(lme4)
+library(lmerTest)
+library(emmeans)
+library(multcomp)
+library(multcompView)
+
+
+# ============================================================
+# STEP 2: Prepare data
+# ============================================================
+
+fruit_data <- A |>
+  filter(reducedfruitload %in% c(30, 60, 90)) |>
+  mutate(
+    LateralUniqueID = paste(VineID, LateralID, sep = "_"),
+
+    reducedfruitload = factor(
+      reducedfruitload,
+      levels = c(30, 60, 90)
+    )
+  ) |>
+
+  transmute(
+    LateralUniqueID,
+    reducedfruitload,
+
+    # Post Harvest
+    Harvest_Marketable = marketablefruitweight,
+
+    Harvest_Unmarketable =
+      unmarketablefruitweight + softfruitweight,
+
+    # 4 Weeks
+    Week4_Marketable = X4weekmarketablefruitweight,
+    Week4_Unmarketable = X4weekunmarketablefruitweight,
+
+    # 6 Weeks
+    Week6_Marketable = X6.weekmarkweight,
+    Week6_Unmarketable = X6weekunmarkfruitweight
+  ) |>
+
+  pivot_longer(
+    cols = -c(LateralUniqueID, reducedfruitload),
+    names_to = c("Week", "FruitType"),
+    names_sep = "_",
+    values_to = "Weight"
+  ) |>
+
+  mutate(
+    Week = factor(
+      Week,
+      levels = c("Harvest", "Week4", "Week6"),
+      labels = c("Post Harvest", "4 Weeks", "6 Weeks")
+    ),
+
+    FruitType = factor(
+      FruitType,
+      levels = c("Unmarketable", "Marketable")
+    )
+  )
+
+
+# ============================================================
+# STEP 3: Run separate mixed-effects models
+# ============================================================
+
+# Marketable fruit model
+
+model_marketable <- lmer(
+  Weight ~ reducedfruitload * Week +
+    (1 | LateralUniqueID),
+  data = fruit_data |>
+    filter(FruitType == "Marketable", !is.na(Weight))
+)
+
+# Unmarketable fruit model
+
+model_unmarketable <- lmer(
+  Weight ~ reducedfruitload * Week +
+    (1 | LateralUniqueID),
+  data = fruit_data |>
+    filter(FruitType == "Unmarketable", !is.na(Weight))
+)
+
+
+# ============================================================
+# STEP 4: View ANOVA results
+# ============================================================
+
+anova(model_marketable)
+
+anova(model_unmarketable)
+
+
+# ============================================================
+# STEP 5: Compare fruit loads within each sampling time
+# ============================================================
+
+# Marketable fruit
+
+emm_marketable <- emmeans(
+  model_marketable,
+  ~ reducedfruitload | Week
+)
+
+pairs(
+  emm_marketable,
+  adjust = "tukey"
+)
+
+
+# Unmarketable fruit
+
+emm_unmarketable <- emmeans(
+  model_unmarketable,
+  ~ reducedfruitload | Week
+)
+
+pairs(
+  emm_unmarketable,
+  adjust = "tukey"
+)
+
+
+# ============================================================
+# STEP 6: Generate significance letters
+# ============================================================
+
+# Marketable fruit letters
+
+letters_marketable <- as.data.frame(
+  multcomp::cld(
+    emm_marketable,
+    adjust = "tukey",
+    Letters = letters
+  )
+) |>
+  mutate(
+    Letter = gsub(" ", "", .group),
+    FruitType = "Marketable"
+  ) |>
+  dplyr::select(
+    reducedfruitload,
+    Week,
+    FruitType,
+    Letter
+  )
+
+
+# Unmarketable fruit letters
+
+letters_unmarketable <- as.data.frame(
+  multcomp::cld(
+    emm_unmarketable,
+    adjust = "tukey",
+    Letters = letters
+  )
+) |>
+  mutate(
+    Letter = gsub(" ", "", .group),
+    FruitType = "Unmarketable"
+  ) |>
+  dplyr::select(
+    reducedfruitload,
+    Week,
+    FruitType,
+    Letter
+  )
+
+
+# Combine letters
+
+letters_combined <- bind_rows(
+  letters_marketable,
+  letters_unmarketable
+) |>
+  mutate(
+    FruitType = factor(
+      FruitType,
+      levels = c("Unmarketable", "Marketable")
+    )
+  )
+
+
+# ============================================================
+# STEP 7: Calculate means and standard errors
+# ============================================================
+
+fruit_summary <- fruit_data |>
+  drop_na(Weight) |>
+  group_by(
+    Week,
+    reducedfruitload,
+    FruitType
+  ) |>
+  summarise(
+    MeanWeight = mean(Weight, na.rm = TRUE),
+    SE = sd(Weight, na.rm = TRUE) / sqrt(n()),
+    .groups = "drop"
+  ) |>
+
+  left_join(
+    letters_combined,
+    by = c(
+      "Week",
+      "reducedfruitload",
+      "FruitType"
+    )
+  )
+
+
+# ============================================================
+# STEP 8: Calculate positions for error bars and letters
+# ============================================================
+
+fruit_summary <- fruit_summary |>
+  mutate(
+    FruitType = factor(
+      FruitType,
+      levels = c("Marketable", "Unmarketable")
+    )
+  ) |>
+  group_by(Week, reducedfruitload) |>
+  arrange(FruitType, .by_group = TRUE) |>
+  mutate(
+    StackBase = lag(
+      cumsum(MeanWeight),
+      default = 0
+    ),
+
+    StackTop = StackBase + MeanWeight,
+
+    ErrorMin = StackTop - SE,
+    ErrorMax = StackTop + SE,
+
+    LetterPosition = StackTop + SE + 0.05
+  ) |>
+  ungroup()
+
+
+# ============================================================
+# STEP 9: Create stacked bar graph
+# ============================================================
+
+graph_fruit <- ggplot(
+  fruit_summary,
+  aes(
+    x = reducedfruitload,
+    y = MeanWeight,
+    fill = FruitType
+  )
+) +
+
+  # Stacked bars
+  geom_col(
+    position = position_stack(reverse = TRUE),
+    width = 0.7
+  ) +
+
+  # Standard error bars
+  geom_errorbar(
+    aes(
+      ymin = ErrorMin,
+      ymax = ErrorMax
+    ),
+    width = 0.2,
+    linewidth = 0.7
+  ) +
+
+  # Significance letters
+  geom_text(
+  aes(
+    y = LetterPosition,
+    label = Letter
+  ),
+  size = 5,
+  fontface = "bold",
+  vjust = 0,
+  nudge_x = 0.15
+)+
+  # Separate sampling times
+  facet_wrap(
+    ~ Week,
+    nrow = 1
+  ) +
+
+  # Colors
+  scale_fill_manual(
+    values = c(
+      "Marketable" = "forestgreen",
+      "Unmarketable" = "lightblue"
+    )
+  ) +
+
+  # Labels
+  labs(
+    title = "Marketable and Unmarketable Fruit Yield by Initial Fruit Load",
+    x = "Initial Fruit Load",
+    y = "Mean Fruit Weight Per Lateral (lbs)",
+    fill = "Fruit Category"
+  ) +
+
+  # Extra space for letters
+  scale_y_continuous(
+    expand = expansion(mult = c(0, 0.15))
+  ) +
+
+  theme_classic() +
+
+  theme(
+    text = element_text(size = 14),
+
+    legend.position = "top",
+
+    strip.text = element_text(
+      size = 14,
+      face = "bold"
+    ),
+
+    axis.title.y = element_text(
+      margin = margin(r = 10)
+    )
+  )
+
+
+# Display graph
+
+graph_fruit
+```
+Figure 5: Marketable and Unmarketable fruit yields for 30, 60, and 90 fruit sets at different dates. 
+
+
+Discussion: 
+
+As shown in Fig 1, the distribution of flower load is not uniform across the entire vineyard. The current pruning methodologies dictate that they are uniform, so new methods to manage flower load and subsequent fruit set are needed. To do so, 
+
+
 
 
 
